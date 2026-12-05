@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Examen blanc : Le calcul littéral</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f9ff;--ink:#1f2350;--card:#fff;--line:#d3def5;--mut:#5b6190;--acc:#4b3fd6;--onacc:#fff;--ok:#1a8a5a;--ko:#c93a4f;--wn:#d9822b;--mg:#e8708a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12142b;--ink:#e6e9ff;--card:#1b1e3d;--line:#2b3060;--mut:#9aa1d6;--acc:#9d93ff;--onacc:#14163a;--ok:#4cd493;--ko:#ff7d90;--wn:#f0a458;--mg:#b4506a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12142b;--ink:#e6e9ff;--card:#1b1e3d;--line:#2b3060;--mut:#9aa1d6;--acc:#9d93ff;--onacc:#14163a;--ok:#4cd493;--ko:#ff7d90;--wn:#f0a458;--mg:#b4506a;color-scheme:dark}
+html{scroll-padding-top:calc(90px + env(safe-area-inset-top,0px))}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 32px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+h1,h2,h3{font-family:"Bricolage Grotesque",Nunito,sans-serif;margin:0;line-height:1.15}
+main{max-width:740px;margin:0 auto;padding:20px 18px 80px 34px;border-left:2px solid var(--mg);min-height:100vh}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0}
+button{font:inherit;font-weight:800;border:0;border-radius:10px;padding:11px 20px;background:var(--acc);color:var(--onacc);cursor:pointer;margin:4px 4px 4px 0}
+button.alt{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+button.k{padding:4px 12px;font-size:18px;background:var(--bg);color:var(--ink);border:1.5px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:3px solid var(--wn);outline-offset:2px}
+header.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--card);border-bottom:2px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px}
+#clk{font:800 28px "Bricolage Grotesque",sans-serif;font-variant-numeric:tabular-nums}
+#clk.w{color:var(--ko)}
+.sm{color:var(--mut);font-size:14px}
+.pt{background:var(--acc);color:var(--onacc);border-radius:99px;padding:1px 10px;font-size:13px;font-weight:800;white-space:nowrap}
+.q{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px 18px;margin:12px 0}
+.q .h{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;font-weight:800}
+.q.good{border-left:6px solid var(--ok)}.q.mid{border-left:6px solid var(--wn)}.q.bad{border-left:6px solid var(--ko)}
+.opt{display:block;padding:9px 12px;margin:6px 0;border:1.5px solid var(--line);border-radius:9px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.opt input{margin-right:8px;accent-color:var(--acc)}
+select,input[type=text]{font:inherit;padding:9px 12px;border:2px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+input[type=text]{width:210px}
+.it{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}.it>span{min-width:220px;font-weight:600}
+.snt{font-size:20px;font-weight:800;background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:10px;padding:8px 12px;margin:6px 0}
+sup{font-size:.7em}
+.ex{color:var(--mut);font-size:15px;margin-top:6px}
+.big{font:800 64px "Bricolage Grotesque",sans-serif;color:var(--acc);line-height:1}
+.bar2{height:14px;background:var(--line);border-radius:8px;overflow:hidden;margin:4px 0 2px}
+.bar2 b{display:block;height:100%}
+.row{display:flex;justify-content:space-between;gap:10px;font-weight:800}
+.am{color:var(--wn)}
+#msg{color:var(--wn);font-weight:800;margin:10px 0}
+ul{padding-left:20px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s);
+const R=a=>a[Math.floor(Math.random()*a.length)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const sh=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const dec=v=>String(v).replace(".",",");
+const esc=s=>String(s).replace(/[&<>]/g,"");
+const H=s=>String(s).replace(/\^(\d)/g,"<sup>$1</sup>").replace(/\*/g,"×").replace(/-/g,"−");
+const MN=n=>String(n).replace("-","−");
+/* ---------- moteur algébrique (polynômes à plusieurs lettres) ---------- */
+const kx=k=>{const o={};k.replace(/([a-z])(\d+)/g,(_,v,e)=>o[v]=+e);return o};
+const ky=o=>Object.keys(o).sort().filter(v=>o[v]).map(v=>v+o[v]).join("");
+const cl=p=>{for(const k in p)if(Math.abs(p[k])<1e-12)delete p[k];return p};
+const add=(p,q,s=1)=>{const r={...p};for(const k in q)r[k]=(r[k]||0)+s*q[k];return cl(r)};
+const sc_=(p,c)=>{const r={};for(const k in p)r[k]=p[k]*c;return cl(r)};
+const mul=(p,q)=>{const r={};for(const a in p)for(const b in q){const x=kx(a),y=kx(b);for(const v in y)x[v]=(x[v]||0)+y[v];const k=ky(x);r[k]=(r[k]||0)+p[a]*q[b]}return cl(r)};
+const pw=(p,n)=>{let r={"":1};for(let i=0;i<n;i++)r=mul(r,p);return r};
+const norm=s=>String(s).toLowerCase().replace(/[−–—]/g,"-").replace(/[×·]/g,"*").replace(/÷/g,"/").replace(/,/g,".").replace(/²/g,"^2").replace(/³/g,"^3").replace(/\s+/g,"");
+function P(s){const t=norm(s).match(/\d+(?:\.\d+)?|[a-z]|[-+*/^()]/g)||[];let i=0;const pk=()=>t[i];
+ function expr(){let r=term();while(pk()=="+"||pk()=="-"){const o=t[i++],q=term();r=add(r,q,o=="+"?1:-1)}return r}
+ function term(){let r=fac();while(i<t.length){const c=pk();if(c=="*"){i++;r=mul(r,fac())}else if(c=="/"){i++;const d=fac(),k=d[""];if(Object.keys(d).length!=1||k===undefined)throw 0;r=sc_(r,1/k)}else if(/^[\d.a-z(]/.test(c))r=mul(r,fac());else break}return r}
+ function fac(){const c=pk();if(c=="-"){i++;return sc_(fac(),-1)}if(c=="+"){i++;return fac()}let a=atom();if(pk()=="^"){i++;const e=t[i++];if(!/^\d+$/.test(e))throw 0;a=pw(a,+e)}return a}
+ function atom(){const c=t[i++];if(c===undefined)throw 0;if(c=="("){const r=expr();if(t[i++]!=")")throw 0;return r}if(/^\d/.test(c))return{"":+c};if(/^[a-z]$/.test(c))return{[c+"1"]:1};throw 0}
+ const r=expr();if(i<t.length)throw 0;return r}
+const eq=(p,q)=>{const a=Object.keys(p),b=Object.keys(q);return a.length==b.length&&a.every(k=>q[k]!==undefined&&Math.abs(p[k]-q[k])<1e-9)};
+const tcount=s=>{const n=norm(s);let d=0,c=n?1:0;for(let i=1;i<n.length;i++){const ch=n[i];if(ch=="(")d++;else if(ch==")")d--;else if(d==0&&(ch=="+"||ch=="-")&&!/[*/^(+\-]/.test(n[i-1]))c++}return c};
+function tc(it,raw){let p;try{p=P(raw)}catch(e){return 0}
+ if(it.k=="n"){return Object.keys(p).some(k=>k)?0:(Math.abs((p[""]||0)-it.v)<1e-9?1:0)}
+ if(!eq(p,it.p))return 0;
+ if(it.nm&&/[*×·]/.test(raw))return 0.5;
+ if(it.red&&(/[()]/.test(raw)||tcount(raw)>Object.keys(it.p).length))return 0.5;
+ return 1}
+/* ---------- questions ---------- */
+const THEMES=["Vocabulaire et écriture","Traduire en fonction de x","Réduire une expression","Calculer une valeur (substitution)","Pièges et priorités"];
+const TIPS=[
+"Dans 6x² − 4x + 3 : 6 et −4 sont les coefficients, +3 est le terme constant. Le signe × disparaît devant une lettre ou une parenthèse (5x, ab, 3(x + 2)), jamais entre deux nombres (5 × 3 ≠ 53). Le nombre s’écrit devant la lettre : x × 5 = 5x.",
+"Le double : 2x ; le triple : 3x ; la moitié : x/2 ; le carré : x² ; augmenté de 9 : x + 9 ; diminué de 4 : x − 4. Attention : « le carré d’un nombre, diminué de 5 » = x² − 5, mais « le carré de la différence entre un nombre et 5 » = (x − 5)².",
+"Réduire, c’est regrouper les termes de même nature : les x² ensemble, les x ensemble, les nombres ensemble (7x − 3x = 4x). 3x + 5 ne se réduit pas. Un signe − devant une parenthèse change tous les signes à l’intérieur : 3x − (2x − 4) = x + 4. Écris le résultat dans l’ordre : x², puis x, puis les nombres.",
+"Remplace x par la valeur en gardant les × cachés (6x² = 6 × x²), mets les nombres négatifs entre parenthèses, puis respecte l’ordre : puissances, multiplications, additions et soustractions. (−2)² = 4. Pour une fraction : (1/2)² = 1/4.",
+"(−3)² = 9 mais −3² = −9. x + x = 2x (pas x²), x × x = x², 3x + 4x = 7x (pas 7), 2(x + 3) = 2x + 6 (le 2 multiplie tous les termes). Priorités : parenthèses, puissances, multiplications, additions/soustractions."];
+const MEN=s=>s>=16?"Très bien 🎉":s>=14?"Bien 👏":s>=12?"Assez bien 👍":s>=10?"Passable : tu y es presque":"À retravailler, mais tu vas progresser";
+const C=(th,pts,html,ok,bad,expl)=>{const o=sh([ok,...bad]);return{th,pts,html,t:"c",opts:o,ans:o.indexOf(ok),show:ok,expl}};
+const S=(th,pts,html,items,expl)=>({th,pts,html,t:"s",items,expl});
+const T=(th,pts,html,items,expl)=>({th,pts,html,t:"t",items:items.map(i=>({...i,p:i.k=="n"?null:P(i.e),s:H(i.e)})),expl});
+const fm=(c2,c1,c0,v)=>{let s="";const a=(c,t)=>{if(!c)return;const m=Math.abs(c),b=(m==1&&t)?"":m;s+=(c<0?"-":(s?"+":""))+b+t};a(c2,v+"^2");a(c1,v);a(c0,"");return s||"0"};
+const sg=(n,t)=>`${n<0?"−":"+"} ${Math.abs(n)}${t}`;
+function gen(){
+ const q=[];
+ const a=R([2,3,4,5,6,7]),b=R([-8,-7,-5,-4,-3,3,5,7,8]),c=R([-9,-7,-5,-3,2,4,6,8]);
+ const expr=`${a}x² ${sg(b,"x")} ${sg(c,"")}`;
+ const u=x=>[...new Set(x.map(MN))];
+ q.push(S(0,1,`Voici l’expression <div class="snt">A = ${expr}</div>`,[{l:"Le coefficient de x est",c:MN(b),o:sh(u([b,c,a,-b]))},{l:"Le terme constant est",c:MN(c),o:sh(u([c,-c,a,b]))}],"Dans A = ax² + bx + c : a et b sont les coefficients de x² et de x ; c est le terme constant (un nombre seul, sans lettre)."));
+ const NM=[["4 × x","4x"],["x × x × y","x^2y"],["3 × a × 5 × b","15ab"],["-2 × (x - 7)","-2(x-7)"],["a × b","ab"],["5 × x × x","5x^2"],["3 × (x + 2)","3(x+2)"],["1 × x","x"]];
+ q.push(T(0,2,"Réécris chaque expression <b>sans le signe ×</b> (quand c’est possible).",sh(NM).slice(0,2).map(x=>({l:H(x[0]),e:x[1],k:"e",nm:1})),"Le × disparaît devant une lettre ou une parenthèse. On calcule les nombres entre eux (3 × 5 = 15) et le nombre s’écrit devant la lettre."));
+ q.push(C(0,1,"Laquelle de ces écritures est <b>incorrecte</b> ?",R(["5 × 3 s’écrit 53","x × 5 s’écrit x5"]),["x × x s’écrit x²","3 × (x + 2) s’écrit 3(x + 2)","1 × x s’écrit x"],"On ne supprime jamais le × entre deux nombres (5 × 3 ≠ 53) et le nombre s’écrit devant la lettre (x × 5 = 5x)."));
+ const TR=[["Le double de x","2x"],["Le triple de x, augmenté de 5","3x+5"],["Le carré de x, diminué de 4","x^2-4"],["La moitié de x","x/2"],["x soustrait de 10","10-x"],["Le quadruple de x","4x"],["Un nombre augmenté de 9","x+9"],["La somme du carré de x et de 3","x^2+3"],["Le produit de x par 5, diminué de 2","5x-2"],["Le double de la somme de x et de 3","2(x+3)"],["Le tiers de x","x/3"]];
+ q.push(T(1,2,"Écris en fonction de x (x est un nombre). Tape par exemple x^2 ou x² pour x au carré, et / pour une fraction.",sh(TR).slice(0,4).map(x=>({l:x[0],e:x[1],k:"e"})),"Double : 2x, triple : 3x, moitié : x/2, carré : x², augmenté de : +, diminué de : −. « x soustrait de 10 » s’écrit 10 − x."));
+ q.push(R([0,1])?C(1,1,"« Le carré de la différence entre un nombre et 5 » s’écrit :","(x − 5)²",["x² − 5","x − 5²","2(x − 5)"],"Le carré porte sur toute la différence : (x − 5)². « Le carré d’un nombre, diminué de 5 » donnerait x² − 5."):C(1,1,"« Le carré d’un nombre, diminué de 5 » s’écrit :","x² − 5",["(x − 5)²","x − 25","2x − 5"],"On met d’abord x au carré, puis on enlève 5 : x² − 5."));
+ const k=R([2,3,4,5]);
+ q.push(T(1,1,`Un rectangle a pour longueur (x + ${k}) cm et pour largeur x cm. Exprime son périmètre P en fonction de x (n’importe quelle écriture équivalente est acceptée).`,[{l:"P =",e:`2(x+${k})+2x`,k:"e"}],`P = 2 × (x + ${k}) + 2 × x = 2x + ${2*k} + 2x = 4x + ${2*k}.`));
+ const v=R(["x","a","y"]),p1=ri(2,9),p2=ri(2,9),r=ri(6,12),s=ri(2,r-2),t=ri(2,9),u1=ri(2,6),w1=ri(u1+1,u1+6);
+ q.push(T(2,3,"Réduis chaque expression (écris-la avec le moins de termes possible).",[{l:H(`${p1}${v} + ${p2}${v}`),e:fm(0,p1+p2,0,v),k:"e",red:1},{l:H(`${r}${v} - ${s}${v} + ${t}`),e:fm(0,r-s,t,v),k:"e",red:1},{l:H(`${u1}${v} - ${w1}${v}`),e:fm(0,u1-w1,0,v),k:"e",red:1}],"On additionne ou on soustrait les coefficients des termes de même nature : ax + bx = (a + b)x. Attention aux signes : 7y − 10y = −3y."));
+ const a1=ri(4,8),a2=ri(1,a1-1),b1=ri(2,6),b2=ri(2,6),c1=ri(3,9),c2=ri(2,8),b3=ri(2,6),b4=ri(2,7);
+ q.push(T(2,2,"Réduis ces expressions et écris le résultat dans l’ordre (x² d’abord, puis x, puis les nombres).",sh([{l:H(`${a1}x^2 + ${b1}x - ${a2}x^2 + ${b2}x`),e:fm(a1-a2,b1+b2,0,"x"),k:"e",red:1},{l:H(`${c1} - ${b3}x + ${c2} - ${b4}x`),e:fm(0,-(b3+b4),c1+c2,"x"),k:"e",red:1}]),"On regroupe les x² entre eux, les x entre eux et les nombres entre eux : les termes de natures différentes ne se mélangent jamais."));
+ const kk=ri(4,9),mm=ri(1,3),nn=ri(2,8);
+ q.push(T(2,1,"Réduis cette expression (attention au signe − devant la parenthèse).",[{l:H(`${kk}x - (${mm}x - ${nn})`),e:fm(0,kk-mm,nn,"x"),k:"e",red:1}],`Un signe − devant une parenthèse change tous les signes à l’intérieur : ${kk}x − ${mm}x + ${nn} = ${fm(0,kk-mm,nn,"x").replace("-","−")}.`));
+ const A=R([2,3,4,6]),B=R([-5,-4,-3,3,4,5]),Cc=R([1,2,3,-1,-2]);
+ const ev=x=>A*x*x+B*x+Cc,ex=`${A}x² ${sg(B,"x")} ${sg(Cc,"")}`;
+ const xp=R([2,3]),xn=R([-1,-2]);
+ q.push(T(3,3,`On donne <div class="snt">B = ${ex}</div>Calcule la valeur de B pour chaque valeur de x. Pense aux parenthèses pour les nombres négatifs.`,[{l:`x = ${xp}`,k:"n",v:ev(xp),e:String(ev(xp))},{l:"x = 0",k:"n",v:ev(0),e:String(ev(0))},{l:`x = ${MN(xn)}`,k:"n",v:ev(xn),e:String(ev(xn))}],`On remplace x par la valeur : B = ${A} × x² ${sg(B,"×x")} ${sg(Cc,"")}. Pour un nombre négatif, (−n)² est positif : par exemple pour x = ${MN(xn)}, x² = ${xn*xn}.`));
+ const A2=R([2,4,6]);const e2=x=>A2*x*x+B*x+Cc;
+ q.push(T(3,1,`Avec la même forme d’expression B = ${A2}x² ${sg(B,"x")} ${sg(Cc,"")}, calcule B pour x = 1/2 (écris une fraction ou un nombre décimal).`,[{l:"x = 1/2 →",k:"n",v:e2(0.5),e:String(dec(Math.round(e2(0.5)*1000)/1000))}],`(1/2)² = 1/4. B = ${A2} × 1/4 ${sg(B,"×1/2")} ${sg(Cc,"")} = ${dec(Math.round(e2(0.5)*1000)/1000)}.`));
+ const n=ri(2,5);
+ const wr=ok=>[...new Set([String(n*n),MN(-n*n),MN(-2*n),String(2*n),String(n*n+1)])].filter(x=>x!=ok).slice(0,3);
+ q.push(R([0,1])?C(4,1,`Que vaut (−${n})² ?`,String(n*n),wr(String(n*n)),`(−${n})² = (−${n}) × (−${n}) = ${n*n}. Les parenthèses mettent le signe − dans le carré.`):C(4,1,`Que vaut −${n}² ?`,MN(-n*n),wr(MN(-n*n)),`Sans parenthèses, le carré ne porte que sur ${n} : −${n}² = −(${n} × ${n}) = −${n*n}.`));
+ const tv=["3x + 4x = 7x","x + x = 2x","x × x = x²","4x − 7x = −3x","2(x + 3) = 2x + 6"],fa=["3x + 4x = 7","x + x = x²","x × x = 2x","5x + 3 = 8x","4x − 7x = 3x","2(x + 3) = 2x + 3"];
+ q.push(C(4,1,"Laquelle de ces égalités est <b>vraie</b> (pour toutes les valeurs de x) ?",R(tv),sh(fa).slice(0,3),"x + x = 2x ; x × x = x² ; 3x + 4x = 7x ; 4x − 7x = −3x ; 2(x + 3) = 2x + 6. On ne mélange pas x et les nombres : 5x + 3 ne se réduit pas."));
+ return q;
+}
+const sc=(q,a)=>q.t=="c"?(a===q.ans?q.pts:0):q.t=="s"?q.items.reduce((s,it,j)=>s+(a[j]===it.c?q.pts/q.items.length:0),0):q.items.reduce((s,it,j)=>s+q.pts/q.items.length*tc(it,a[j]),0);
+const DUR=2100;let qs,ans,tid,t0,conf,last;
+const hist=()=>{try{return JSON.parse(localStorage.getItem("aya_cl_h")||"[]")}catch(e){return[]}};
+const save=r=>{try{localStorage.setItem("aya_cl_h",JSON.stringify([...hist(),r].slice(-10)))}catch(e){}};
+function intro(){
+ const h=hist();clearInterval(tid);
+ $("#app").innerHTML=`<main><h1>Examen blanc<br>Le calcul littéral</h1><p class="sm">3<sup>e</sup> · Mathématiques</p>
+ <div class="card"><h3>Comme au collège</h3><ul><li>Durée : <b>35 minutes</b>. Quand le temps est écoulé, la copie est rendue automatiquement.</li><li>13 questions sur <b>20 points</b> : vocabulaire, traduction, réduction, substitution, pièges.</li><li>Sans cours. Garde un brouillon : pose tes calculs avant de répondre.</li><li>Pour taper : <b>x^2</b> ou <b>x²</b> pour x au carré, <b>*</b> ou <b>×</b> pour multiplier, <b>/</b> pour une fraction. Un clavier est affiché à l’écran.</li><li>Les <b>écritures équivalentes sont acceptées</b> (3x + 5 ou 5 + 3x), mais quand on demande de <b>réduire</b>, une expression non réduite ne rapporte que la moitié des points.</li><li>À la fin : ta note, ton score en % par thème, et la correction détaillée.</li><li>Les nombres changent à chaque tentative.</li></ul></div>
+ ${h.length?`<div class="card"><h3>Tes tentatives</h3>${h.map((r,i)=>`<div class="row"><span>Tentative ${i+1} · ${r.d}</span><span>${dec(r.s)}/20</span></div>`).join("")}</div>`:""}
+ <button onclick="start()">Commencer l’examen</button></main>`;
+}
+function start(){qs=gen();ans=qs.map(q=>q.t=="c"?null:Array(q.items.length).fill(""));conf=false;last=null;
+ let html="",lt=-1;qs.forEach((q,i)=>{if(q.th!==lt){lt=q.th;const mx=qs.filter(x=>x.th==q.th).reduce((a,x)=>a+x.pts,0);html+=`<h2 style="margin-top:26px">Partie ${"ABCDE"[q.th]} : ${THEMES[q.th]} <span class="pt">${mx} pts</span></h2>`}
+  html+=`<div class="q"><div class="h"><span>Question ${i+1}</span><span class="pt">${q.pts} pt${q.pts>1?"s":""}</span></div><div>${q.html}</div>`+(q.t=="c"?q.opts.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" onchange="ans[${i}]=${j};prog()">${o}</label>`).join(""):q.t=="s"?q.items.map((it,j)=>`<div class="it"><span>${it.l}</span><select aria-label="Réponse ${j+1}" onchange="ans[${i}][${j}]=this.value;prog()"><option value="">— choisir —</option>${it.o.map(o=>`<option>${o}</option>`).join("")}</select></div>`).join(""):q.items.map((it,j)=>`<div class="it"><span>${it.l}</span><input type="text" aria-label="Réponse ${j+1}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" onfocus="last=this" oninput="ans[${i}][${j}]=this.value;prog()"></div>`).join(""))+`</div>`});
+ $("#app").innerHTML=`<header class="bar"><div><b>Examen blanc · Calcul littéral</b><div class="sm" id="pg"></div></div><div id="clk">35:00</div></header><main><div class="card"><span class="sm">Clavier (clique dans une case, puis sur le symbole) :</span><br>${["²","×","÷","−","(",")","/"].map(c=>`<button class="k" onpointerdown="event.preventDefault()" onclick="ins('${c}')">${c}</button>`).join("")}</div>${html}<div id="msg" role="status"></div><button onclick="sub()">Rendre ma copie</button></main>`;
+ prog();t0=Date.now();clearInterval(tid);tid=setInterval(tick,500);tick();window.scrollTo(0,0)}
+function ins(c){if(!last)return;last.setRangeText(c,last.selectionStart,last.selectionEnd,"end");last.dispatchEvent(new Event("input"));last.focus()}
+const miss=()=>qs.filter((q,i)=>q.t=="c"?ans[i]===null:ans[i].some(x=>String(x).trim()==="")).length;
+function prog(){conf=false;const e=$("#msg");if(e)e.textContent="";$("#pg").textContent=`${qs.length-miss()} / ${qs.length} questions complètes`}
+function tick(){const l=Math.max(0,DUR-Math.floor((Date.now()-t0)/1000)),c=$("#clk");if(!c)return;c.textContent=String(Math.floor(l/60)).padStart(2,"0")+":"+String(l%60).padStart(2,"0");c.className=l<=300?"w":"";if(l<=0)finish(true)}
+function sub(){const m=miss();if(m&&!conf){conf=true;$("#msg").textContent=`Il reste ${m} question(s) incomplète(s). Appuie encore sur « Rendre ma copie » pour confirmer.`;return}finish(false)}
+function finish(auto){clearInterval(tid);
+ const used=Math.min(DUR,Math.floor((Date.now()-t0)/1000)),ea=qs.map((q,i)=>sc(q,ans[i])),got=[0,0,0,0,0],mx=[0,0,0,0,0];
+ qs.forEach((q,i)=>{mx[q.th]+=q.pts;got[q.th]+=ea[i]});
+ const s=Math.round(got.reduce((a,b)=>a+b,0)*100)/100,pc=got.map((g,i)=>Math.round(100*g/mx[i])),h=hist(),prev=h.length?h[h.length-1].s:null;
+ save({d:new Date().toLocaleDateString("fr-FR"),s,pc});
+ const col=p=>p>=80?"var(--ok)":p>=50?"var(--wn)":"var(--ko)",lab=p=>p>=80?"Solide":p>=50?"Presque, à consolider":"À revoir en priorité";
+ const weak=pc.map((p,i)=>i).filter(i=>pc[i]<80).sort((a,b)=>pc[a]-pc[b]),r2=x=>dec(Math.round(x*100)/100);
+ $("#app").innerHTML=`<main><h1>Ta copie corrigée</h1>${auto?`<p style="color:var(--ko);font-weight:800">Temps écoulé : la copie a été rendue automatiquement.</p>`:""}
+ <div class="card"><div class="big">${r2(s)}<span style="font-size:32px">/20</span></div><h3 style="margin-top:6px">${MEN(s)}</h3><p class="sm">Temps utilisé : ${Math.floor(used/60)} min ${used%60} s${prev!==null?` · Tentative précédente : ${dec(prev)}/20 (${s-prev>=0?"+":""}${r2(s-prev)})`:""}</p></div>
+ <h2>Ton score par thème</h2>${pc.map((p,i)=>`<div class="card" style="margin:10px 0"><div class="row"><span>${THEMES[i]}</span><span style="color:${col(p)}">${p} %</span></div><div class="bar2"><b style="width:${p}%;background:${col(p)}"></b></div><div class="sm">${r2(got[i])}/${mx[i]} pts · ${lab(p)}</div></div>`).join("")}
+ <div class="card"><h3>Ce qu’il faut retravailler</h3>${weak.length?`<ul>${weak.map(i=>`<li><b>${THEMES[i]}</b> (${pc[i]} %) : ${TIPS[i]}</li>`).join("")}</ul>`:"<p>Tout est solide. Bravo !</p>"}</div>
+ <h2>Correction détaillée</h2>${qs.map((q,i)=>{const e=ea[i],a=ans[i],cl2=e>=q.pts-0.001?"good":e>0?"mid":"bad";let b;
+  if(q.t=="c")b=`<div class="sm">Ta réponse : ${a===null?"(pas de réponse)":q.opts[a]}</div>${e?"":`<div>Bonne réponse : <b>${q.show}</b></div>`}`;
+  else if(q.t=="s")b=q.items.map((it,j)=>{const o=a[j]===it.c;return `<div>${o?"✓":"✗"} ${it.l} : ${a[j]||"(pas de réponse)"}${o?"":` → <b>${it.c}</b>`}</div>`}).join("");
+  else b=q.items.map((it,j)=>{const r=tc(it,a[j]);return `<div>${r==1?"✓":r?`<span class="am">~</span>`:"✗"} ${it.l} → ta réponse : ${String(a[j]).trim()?esc(a[j]):"(pas de réponse)"}${r==1?"":` · attendu : <b>${it.k=="n"?it.e:it.s}</b>`}${r==0.5?` <span class="am">(${it.nm?"il reste un signe ×":"pas assez réduit"} : demi-point)</span>`:""}</div>`}).join("");
+  return `<div class="q ${cl2}"><div class="h"><span>Question ${i+1}</span><span class="pt">${r2(e)}/${q.pts}</span></div><div>${q.html}</div>${b}<div class="ex">${q.expl}</div></div>`}).join("")}
+ <button onclick="start()">Refaire un examen (nouveaux nombres)</button><button class="alt" onclick="intro()">Accueil</button></main>`;
+ window.scrollTo(0,0)}
+intro();
+</script>
+</body>
+</html>
